@@ -3,9 +3,8 @@ package dev.brahmkshatriya.echo.extension.utils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import java.io.IOException
-import java.net.SocketTimeoutException
 import java.net.ConnectException
-
+import java.net.SocketTimeoutException
 
 object RetryUtils {
     suspend fun <T> retryWithBackoff(
@@ -21,20 +20,20 @@ object RetryUtils {
                 return block()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                
+
                 if (!isRetriableError(e)) {
-                    println("Non-retriable error, not retrying: ${e.message}")
+                    Logger.d("Non-retriable error, not retrying: ${e.message}")
                     throw e
                 }
-                
-                println("Retry ${attempt + 1}/$maxRetries after ${currentDelay}ms: ${e.message}")
+
+                Logger.d("Retry ${attempt + 1}/$maxRetries after ${currentDelay}ms: ${e.message}")
                 delay(currentDelay)
                 currentDelay = (currentDelay * factor).toLong().coerceAtMost(maxDelay)
             }
         }
         return block()
     }
-    
+
     private fun isRetriableError(e: Exception): Boolean = when {
         e is SocketTimeoutException -> true
         e is ConnectException -> true
