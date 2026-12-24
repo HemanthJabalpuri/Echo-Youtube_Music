@@ -14,6 +14,7 @@ class YTApi(
     val visitor = VisitorApi(youtubei)
     val next = NextEndpoint(youtubei)
     val track = TrackApi(next)
+    val stream = StreamApi(youtubei)
 
     companion object {
         const val DEFAULT_LOCALE = "en-GB"

@@ -20,7 +20,7 @@ object ExtensionDependencies {
 
     val api = YTApi()
     val converter = YTConverter()
-    val streamResolver = StreamResolver()
+    val streamResolver = StreamResolver(api.stream)
 
     val searchFeedClient = SearchFeedClientImpl(api, converter, settingsProvider)
     val trackClient = TrackClientImpl(api, converter, streamResolver, settingsProvider)

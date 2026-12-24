@@ -2,15 +2,18 @@ package dev.brahmkshatriya.echo.extension.stream
 
 import dev.brahmkshatriya.echo.common.models.NetworkRequest
 import dev.brahmkshatriya.echo.common.models.Streamable
+import dev.brahmkshatriya.echo.extension.api.StreamApi
 import dev.brahmkshatriya.echo.extension.service.SettingsProvider
 import dev.brahmkshatriya.echo.extension.utils.Logger
 import dev.brahmkshatriya.echo.extension.utils.RetryUtils
+import dev.toastbits.ytmkt.model.external.YoutubeVideoFormat
 
 /**
- * Resolves a YouTube video id to playable [Streamable.Media.Server] sources.
+ * Resolves a YouTube video id to playable [Streamable.Media.Server] sources
+ * using ytm-kt's VideoFormats endpoint.
  */
 class StreamResolver(
-    private val extractor: NewPipeExtractor = NewPipeExtractor()
+    private val streamApi: StreamApi
 ) {
     suspend fun resolve(
         videoId: String,
@@ -32,56 +35,64 @@ class StreamResolver(
         preferVideos: Boolean,
         maxVideoQuality: Int
     ): Streamable.Media {
-        val result = try {
-            extractor.extract(videoId)
-        } catch (e: Exception) {
-            throw Exception(classifyError(e), e)
+        val allFormats = streamApi.getVideoFormats(videoId).getOrThrow()
+
+        if (preferVideos) {
+            val muxed = allFormats
+                .filter { !it.isAudioOnly() && it.mimeType.contains("video", ignoreCase = true) }
+                .filter { format ->
+                    maxVideoQuality == SettingsProvider.BEST_AVAILABLE ||
+                        (extractHeight(format.mimeType) ?: 0) <= maxVideoQuality
+                }
+                .sortedByDescending { extractHeight(it.mimeType) ?: 0 }
+
+            if (muxed.isNotEmpty()) {
+                Logger.d("Stream: $videoId -> ${muxed.size} muxed sources")
+                return toServerMedia(muxed, isVideo = true)
+            }
         }
 
-        val sources: List<StreamFormat> = if (preferVideos) {
-            val muxed = result.muxed
-                .filter { maxVideoQuality == SettingsProvider.BEST_AVAILABLE || (it.height ?: 0) <= maxVideoQuality }
-                .sortedByDescending { it.height ?: 0 }
-            if (muxed.isNotEmpty()) muxed else result.audio
-        } else {
-            result.audio
+        val audio = allFormats
+            .filter { it.isAudioOnly() }
+            .sortedWith(
+                compareByDescending<YoutubeVideoFormat> { it.mimeType.contains("opus", ignoreCase = true) }
+                    .thenByDescending { it.bitrate }
+            )
+
+        if (audio.isEmpty()) {
+            throw Exception("No audio streams available for $videoId")
         }
 
-        if (sources.isEmpty()) {
-            throw Exception("Failed to resolve streaming URLs for $videoId")
-        }
+        Logger.d("Stream: $videoId -> ${audio.size} audio sources")
+        return toServerMedia(audio, isVideo = false)
+    }
 
-        val httpSources = sources.map { format ->
+    private fun toServerMedia(
+        formats: List<YoutubeVideoFormat>,
+        isVideo: Boolean
+    ): Streamable.Media.Server {
+        val sources = formats.mapNotNull { format ->
+            val url = format.url ?: return@mapNotNull null
+            val qualityKbps = if (format.bitrate > 0) format.bitrate / 1000 else 0
             Streamable.Source.Http(
-                request = NetworkRequest(url = format.url),
+                request = NetworkRequest(url = url),
                 type = Streamable.SourceType.Progressive,
-                quality = format.bitrateKbps,
-                title = format.label()
+                quality = qualityKbps,
+                title = if (isVideo) {
+                    val h = extractHeight(format.mimeType)
+                    if (h != null) "Video ${h}p" else "Video"
+                } else {
+                    "Audio ${format.mimeType} ${qualityKbps}kbps"
+                },
+                isVideo = isVideo
             )
         }
-
-        Logger.d("Stream: $videoId -> ${httpSources.size} sources")
-        return Streamable.Media.Server(httpSources, merged = false)
+        if (sources.isEmpty()) {
+            throw Exception("No valid stream URLs available")
+        }
+        return Streamable.Media.Server(sources, merged = false)
     }
 
-    private fun StreamFormat.label(): String =
-        if (height != null) {
-            val fpsPart = fps?.takeIf { it > 0 }?.let { "${it}fps" } ?: ""
-            "Video ${height}p$fpsPart"
-        } else {
-            "Audio $codec ${bitrateKbps}kbps"
-        }
-
-    private fun classifyError(e: Exception): String {
-        val msg = e.message ?: "Unknown error"
-        return when {
-            msg.contains("age", true) || msg.contains("restricted", true) ->
-                "Age-restricted content (Not playable at the moment)"
-            msg.contains("geo", true) || msg.contains("region", true) || msg.contains("blocked", true) ->
-                "Geo-blocked (Seems not available in your region)"
-            msg.contains("unavailable", true) ->
-                "Video unavailable"
-            else -> msg
-        }
-    }
+    private fun extractHeight(mimeType: String): Int? =
+        Regex("(\\d+)p").find(mimeType)?.groupValues?.get(1)?.toIntOrNull()
 }
