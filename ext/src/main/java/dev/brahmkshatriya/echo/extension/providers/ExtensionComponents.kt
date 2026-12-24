@@ -7,14 +7,8 @@ import dev.brahmkshatriya.echo.extension.YoutubeExtension
 import dev.brahmkshatriya.echo.extension.ArtistNameResolver
 import dev.brahmkshatriya.echo.extension.auth.YouTubeAuthManager
 import dev.brahmkshatriya.echo.extension.endpoints.*
-import dev.brahmkshatriya.echo.extension.providers.feeds.LibraryFeedProvider
 import dev.brahmkshatriya.echo.extension.providers.feeds.SearchFeedProvider
-import dev.brahmkshatriya.echo.extension.providers.playback.RadioGenerator
 import dev.brahmkshatriya.echo.extension.providers.playback.TrackLoader
-import dev.brahmkshatriya.echo.extension.providers.playlists.PlaylistManager
-import dev.brahmkshatriya.echo.extension.providers.social.FollowManager
-import dev.brahmkshatriya.echo.extension.providers.social.LikeManager
-import dev.brahmkshatriya.echo.extension.providers.social.ShareManager
 import dev.brahmkshatriya.echo.extension.search.YouTubeSearchService
 import dev.brahmkshatriya.echo.extension.streaming.YouTubeStreamResolver
 import dev.toastbits.ytmkt.impl.youtubei.YoutubeiApi
@@ -48,18 +42,9 @@ class ExtensionComponents(
     //Endpoints (API Communication)
     
     val visitorEndpoint = EchoVisitorEndpoint(api)
-    val videoEndpoint = EchoVideoEndpoint(api)
-    val songFeedEndpoint = EchoSongFeedEndpoint(api)
-    val artistEndpoint = EchoArtistEndpoint(api)
-    val artistMoreEndpoint = EchoArtistMoreEndpoint(api)
-    val libraryEndpoint = EchoLibraryEndPoint(api)
     val songEndpoint = EchoSongEndPoint(api, artistNameResolver)
-    val songRelatedEndpoint = EchoSongRelatedEndpoint(api)
-    val playlistEndpoint = EchoPlaylistEndpoint(api, artistNameResolver)
-    val lyricsEndpoint = EchoLyricsEndPoint(api)
     val searchSuggestionsEndpoint = EchoSearchSuggestionsEndpoint(api)
     val searchEndpoint = EchoSearchEndpoint(api)
-    val editorEndpoint = EchoEditPlaylistEndpoint(api)
     
     val enhancedSongEndpoint by lazy {
         EchoEnhancedSongEndpoint(api, songEndpoint, artistNameResolver)
@@ -72,7 +57,7 @@ class ExtensionComponents(
     }
 
     val streamResolver by lazy {
-        YouTubeStreamResolver(api, settings, videoEndpoint, visitorEndpoint)
+        YouTubeStreamResolver(settings, visitorEndpoint)
     }
 
     val searchService by lazy {
@@ -81,36 +66,14 @@ class ExtensionComponents(
 
     //providers
 
-    val libraryFeedProvider by lazy {
-        LibraryFeedProvider(api, authManager, libraryEndpoint, artistNameResolver)
-    }
-
     val searchFeedProvider by lazy {
-        SearchFeedProvider(api, searchService, songFeedEndpoint)
+        SearchFeedProvider(api, searchService)
     }
 
     val trackLoader by lazy {
         TrackLoader(authManager, enhancedSongEndpoint, streamResolver)
     }
 
-    val radioGenerator by lazy {
-        RadioGenerator(api, songEndpoint, json, thumbnailQuality, trackCache, artistNameResolver)
-    }
-
-    val playlistManager by lazy {
-        PlaylistManager(authManager, editorEndpoint, thumbnailQuality, artistNameResolver)
-    }
-
-    val likeManager by lazy {
-        LikeManager(authManager)
-    }
-
-    val followManager by lazy {
-        FollowManager(authManager)
-    }
-
-    val shareManager = ShareManager()
-    
     // Track cache for album/playlist tracks
     val trackCache = mutableMapOf<String, PagedData<Track>>()
 }

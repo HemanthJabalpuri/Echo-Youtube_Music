@@ -5,9 +5,6 @@ import dev.brahmkshatriya.echo.common.models.EchoMediaItem
 import dev.brahmkshatriya.echo.common.models.Playlist
 import dev.brahmkshatriya.echo.common.models.Shelf
 import dev.brahmkshatriya.echo.common.models.Track
-import dev.brahmkshatriya.echo.extension.toAlbum
-import dev.brahmkshatriya.echo.extension.toArtist
-import dev.brahmkshatriya.echo.extension.toPlaylist
 import dev.brahmkshatriya.echo.extension.toTrack
 import dev.brahmkshatriya.echo.extension.ArtistNameResolver
 import dev.toastbits.ytmkt.endpoint.SearchResults
@@ -37,10 +34,6 @@ class YouTubeSearchService(
     ): List<CategorySearchResult> = coroutineScope {
         val searchTypes = listOf(
             SearchType.SONG,
-            SearchType.VIDEO,
-            SearchType.ALBUM,
-            SearchType.ARTIST,
-            SearchType.PLAYLIST
         )
         
         searchTypes.map { searchType ->
@@ -100,14 +93,6 @@ class YouTubeSearchService(
     ): EchoMediaItem? {
         return when (item) {
             is YtmSong -> item.toTrack(thumbnailQuality, artistNameResolver)
-            is YtmArtist -> artistNameResolver.resolve(listOf(item)).single().toArtist(thumbnailQuality)
-            is YtmPlaylist -> {
-                if (item.type == YtmPlaylist.Type.ALBUM) {
-                    item.toAlbum(false, thumbnailQuality, artistNameResolver)
-                } else {
-                    item.toPlaylist(thumbnailQuality, artistNameResolver)
-                }
-            }
             else -> null
         }
     }
@@ -115,19 +100,11 @@ class YouTubeSearchService(
     private fun createShelfFromItems(title: String, items: List<EchoMediaItem>): Shelf {
         val shelfId = "search_${title.lowercase().replace(" ", "_")}_${System.currentTimeMillis()}"
         
-        return if (items.all { it is Track }) {
-            Shelf.Lists.Tracks(
-                id = shelfId,
-                title = title,
-                list = items.filterIsInstance<Track>()
-            )
-        } else {
-            Shelf.Lists.Items(
+        return Shelf.Lists.Items(
                 id = shelfId,
                 title = title,
                 list = items
             )
-        }
     }
 
     fun mergeCategoryResults(results: List<CategorySearchResult>): List<Shelf> {
