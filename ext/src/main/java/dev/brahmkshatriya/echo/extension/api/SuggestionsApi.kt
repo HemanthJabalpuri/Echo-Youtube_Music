@@ -12,6 +12,11 @@ class SuggestionsApi(
 ) {
     suspend fun getSuggestions(query: String): List<SearchSuggestion> {
         Logger.d("Suggestions: query=$query")
-        return api.SearchSuggestions.getSearchSuggestions(query).getOrThrow()
+        return runCatching {
+            api.SearchSuggestions.getSearchSuggestions(query).getOrThrow()
+        }.getOrElse { e ->
+            Logger.d("Suggestions: failed for '$query': ${e.message}")
+            emptyList()
+        }
     }
 }

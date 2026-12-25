@@ -42,12 +42,12 @@ class TrackConverter(
             song.related_browse_id?.let { put("relatedId", it) }
         }
 
-Logger.d(
-    "TrackConverter: id=${song.id}, name=${song.name}, " +
-        "artists=${song.artists?.size}, album=${song.album?.name}, " +
-        "duration=${song.duration}, lyricsId=${song.lyrics_browse_id}, " +
-        "relatedId=${song.related_browse_id}"
-)
+        Logger.d(
+            "TrackConverter: id=${song.id}, name=${song.name}, " +
+                "artists=${song.artists?.size}, album=${song.album?.name}, " +
+                "duration=${song.duration}, lyricsId=${song.lyrics_browse_id}, " +
+                "relatedId=${song.related_browse_id}"
+        )
 
         return Track(
             id = song.id,
@@ -60,13 +60,7 @@ Logger.d(
             plays = null,
             releaseDate = album?.releaseDate ?: fallback?.releaseDate,
             isExplicit = song.is_explicit,
-            isPlayable = Track.Playable.Yes,
-            isRadioSupported = false,
-            isFollowable = false,
-            isSaveable = true,
-            isLikeable = true,
-            isHideable = true,
-            isShareable = true,
+            isRadioSupported = true,
             extras = extras,
             streamables = listOf(
                 Streamable.server(

@@ -2,6 +2,7 @@ package dev.brahmkshatriya.echo.extension
 
 import dev.brahmkshatriya.echo.common.clients.ExtensionClient
 import dev.brahmkshatriya.echo.common.clients.QuickSearchClient
+import dev.brahmkshatriya.echo.common.clients.RadioClient
 import dev.brahmkshatriya.echo.common.clients.TrackClient
 import dev.brahmkshatriya.echo.common.settings.Setting
 import dev.brahmkshatriya.echo.common.settings.SettingList
@@ -14,7 +15,8 @@ import dev.brahmkshatriya.echo.extension.service.SettingsProvider
  */
 class YoutubeExtension : ExtensionClient,
     TrackClient by ExtensionDependencies.trackClient,
-    QuickSearchClient by ExtensionDependencies.quickSearchClient {
+    QuickSearchClient by ExtensionDependencies.quickSearchClient,
+    RadioClient by ExtensionDependencies.radioClient {
 
     override suspend fun getSettingItems(): List<Setting> = listOf(
         SettingSwitch(
@@ -36,6 +38,18 @@ class YoutubeExtension : ExtensionClient,
             entryTitles = listOf("360p", "480p", "720p", "Best Available"),
             entryValues = listOf("360", "480", "720", SettingsProvider.BEST_AVAILABLE.toString()),
             defaultEntryIndex = 1
+        ),
+        SettingSwitch(
+            "Include video results",
+            SettingsProvider.KEY_INCLUDE_VIDEO_RESULTS,
+            "Include video results in search and related content.",
+            false
+        ),
+        SettingSwitch(
+            "Enable radio",
+            SettingsProvider.KEY_ENABLE_RADIO,
+            "Enable endless queue by creating a radio for the current track.",
+            false
         )
     )
 

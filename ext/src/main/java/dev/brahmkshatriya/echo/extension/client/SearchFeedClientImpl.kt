@@ -2,6 +2,7 @@ package dev.brahmkshatriya.echo.extension.client
 
 import dev.brahmkshatriya.echo.common.clients.SearchFeedClient
 import dev.brahmkshatriya.echo.common.models.Feed
+import dev.brahmkshatriya.echo.common.models.Feed.Companion.toFeed
 import dev.brahmkshatriya.echo.common.models.Feed.Companion.toFeedData
 import dev.brahmkshatriya.echo.common.models.Shelf
 import dev.brahmkshatriya.echo.common.models.Tab
@@ -20,6 +21,7 @@ class SearchFeedClientImpl(
 ) : SearchFeedClient {
 
     override suspend fun loadSearchFeed(query: String): Feed<Shelf> {
+        if (query.isBlank()) return emptyList<Shelf>().toFeed()
         Logger.d("SearchFeed: query=$query")
         val tabs = listOf(Tab("songs", "Songs"))
         return Feed(tabs) { _ ->

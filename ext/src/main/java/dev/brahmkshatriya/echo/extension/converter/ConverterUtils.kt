@@ -3,6 +3,8 @@ package dev.brahmkshatriya.echo.extension.converter
 import dev.brahmkshatriya.echo.common.models.ImageHolder
 import dev.brahmkshatriya.echo.common.models.ImageHolder.Companion.toImageHolder
 import dev.toastbits.ytmkt.model.external.ThumbnailProvider
+import dev.toastbits.ytmkt.model.external.mediaitem.YtmSong
+import dev.toastbits.ytmkt.model.external.mediaitem.YtmMediaItem
 
 /**
  * Trims and rejects placeholder artist names.
@@ -31,3 +33,6 @@ internal fun getCover(
         ThumbnailProvider.Quality.HIGH -> "https://img.youtube.com/vi/$id/maxresdefault.jpg"
     }.toImageHolder(crop = true)
 }
+
+internal fun List<YtmMediaItem>.filterSongs(includeVideos: Boolean): List<YtmSong> =
+    filterIsInstance<YtmSong>().filter { includeVideos || it.type != YtmSong.Type.VIDEO }

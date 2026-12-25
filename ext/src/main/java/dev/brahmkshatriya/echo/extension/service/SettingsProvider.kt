@@ -26,6 +26,12 @@ class SettingsProvider(
     val maxVideoQuality: Int
         get() = settings.getString(KEY_VIDEO_QUALITY)?.toIntOrNull() ?: DEFAULT_VIDEO_QUALITY
 
+    val includeVideoResults: Boolean
+        get() = settings.getBoolean(KEY_INCLUDE_VIDEO_RESULTS) == true
+
+    val enableRadio: Boolean
+        get() = settings.getBoolean(KEY_ENABLE_RADIO) == true
+
     companion object {
         const val KEY_HIGH_QUALITY = "high_quality"
         const val KEY_PREFER_VIDEOS = "prefer_videos"
@@ -35,5 +41,9 @@ class SettingsProvider(
 
         /** Sentinel value meaning "no height limit". */
         const val BEST_AVAILABLE = 999999
+
+        const val KEY_INCLUDE_VIDEO_RESULTS = "include_video_results"
+
+        const val KEY_ENABLE_RADIO = "enable_radio"
     }
 }

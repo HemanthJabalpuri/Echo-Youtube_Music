@@ -16,6 +16,7 @@ class YTApi(
     val track = TrackApi(next)
     val related = RelatedApi(youtubei)
     val stream = StreamApi(youtubei)
+    val radio = RadioApi(youtubei)
 
     companion object {
         const val DEFAULT_LOCALE = "en-GB"
