@@ -14,6 +14,7 @@ class YTApi(
     val visitor = VisitorApi(youtubei)
     val next = NextEndpoint(youtubei)
     val track = TrackApi(next)
+    val related = RelatedApi(youtubei)
     val stream = StreamApi(youtubei)
 
     companion object {

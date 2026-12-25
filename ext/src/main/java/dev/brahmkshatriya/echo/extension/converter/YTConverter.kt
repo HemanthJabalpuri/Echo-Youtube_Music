@@ -11,4 +11,5 @@ class YTConverter {
     val track = TrackConverter(artistNameResolver, artist, album)
     val search = SearchConverter(track)
     val quickSearch = QuickSearchConverter()
+    val related = RelatedConverter(track)
 }

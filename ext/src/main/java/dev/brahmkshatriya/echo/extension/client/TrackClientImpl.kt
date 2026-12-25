@@ -2,6 +2,7 @@ package dev.brahmkshatriya.echo.extension.client
 
 import dev.brahmkshatriya.echo.common.clients.TrackClient
 import dev.brahmkshatriya.echo.common.models.Feed
+import dev.brahmkshatriya.echo.common.models.Feed.Companion.toFeed
 import dev.brahmkshatriya.echo.common.models.Shelf
 import dev.brahmkshatriya.echo.common.models.Streamable
 import dev.brahmkshatriya.echo.common.models.Track
@@ -52,5 +53,13 @@ class TrackClientImpl(
         }
     }
 
-    override suspend fun loadFeed(track: Track): Feed<Shelf>? = null
+    override suspend fun loadFeed(track: Track): Feed<Shelf>? {
+        val relatedId = track.extras["relatedId"] ?: return null
+        Logger.d("TrackClient: loading related for ${track.id} ($relatedId)")
+        val groups = api.related.getRelated(relatedId)
+        val shelves = converter.related.fromGroups(groups, settings.thumbnailQuality)
+        if (shelves.isEmpty()) return null
+        return shelves.toFeed()
+    }
+
 }
