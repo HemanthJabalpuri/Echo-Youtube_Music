@@ -12,15 +12,18 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://jitpack.io") }
-        maven { url = uri("https://maven.syk.sh") }
+        maven {
+            url = uri("https://jitpack.io")
+            content {
+                excludeGroup("dev.toastbits")
+            }
+        }
+        maven { url = uri("https://maven.syk.sh/releases") }
     }
 }
 
 rootProject.name = "Youtube Music Extension"
 include(":app")
 include(":ext")
-include(":ytm-kt-local")
-project(":ytm-kt-local").projectDir = file("ytm-kt-build")
 include(":kmpresources-local")
 project(":kmpresources-local").projectDir = file("kmpresources-build")

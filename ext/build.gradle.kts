@@ -32,9 +32,14 @@ dependencies {
     compileOnly(libs.echo.common)
     compileOnly(libs.kotlin.stdlib)
 
-    api(project(":ytm-kt-local")) {
+    api("dev.toastbits:ytm-kt-youtubei:1.0.0-beta03") {
         excludeKotlin()
+        exclude(group = "org.jetbrains.kotlinx")      // Echo provides coroutines
+        exclude(group = "com.github.TeamNewPipe")     // we bring our own NewPipe
     }
+
+    implementation(libs.newpipe) { excludeKotlin() }
+
     implementation(libs.ktor.client.core) { excludeKotlin() }
     implementation(libs.ktor.client.cio) { excludeKotlin() }
     implementation(libs.ktor.client.content.negotiation) { excludeKotlin() }

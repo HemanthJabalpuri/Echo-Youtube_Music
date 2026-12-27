@@ -1,15 +1,14 @@
 package dev.brahmkshatriya.echo.extension.converter
 
 import dev.brahmkshatriya.echo.common.models.Shelf
+import dev.brahmkshatriya.echo.extension.service.SettingsProvider
 import dev.toastbits.ytmkt.endpoint.SearchResults
 import dev.toastbits.ytmkt.model.external.ThumbnailProvider
-import dev.toastbits.ytmkt.model.external.mediaitem.YtmSong
-import dev.brahmkshatriya.echo.extension.service.SettingsProvider
 
 /**
  * Converts ytm-kt [SearchResults] to Echo [Shelf]s (tracks only).
  */
- class SearchConverter(
+class SearchConverter(
     private val trackConverter: TrackConverter,
     private val settings: SettingsProvider
 ) {
@@ -21,7 +20,7 @@ import dev.brahmkshatriya.echo.extension.service.SettingsProvider
         val shelves = mutableListOf<Shelf>()
 
         for ((layout, _) in results.categories) {
-            val tracks = layout.items
+            val tracks = layout.items.orEmpty()
                 .filterSongs(includeVideos)
                 .map { trackConverter.fromYtmSong(it, quality) }
 

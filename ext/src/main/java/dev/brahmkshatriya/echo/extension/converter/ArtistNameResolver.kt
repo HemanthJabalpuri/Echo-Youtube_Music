@@ -1,6 +1,6 @@
 package dev.brahmkshatriya.echo.extension.converter
 
-import dev.toastbits.ytmkt.model.external.mediaitem.YtmArtist
+import dev.toastbits.ytmkt.model.item.YtmArtist
 
 /**
  * Fills missing artist names using known hints (no network lookups).
@@ -16,7 +16,7 @@ class ArtistNameResolver {
 
         val hints = buildMap {
             knownArtists.orEmpty().forEach { artist ->
-                if (artist.id.isNotBlank()) artist.name.usableArtistName()?.let { putIfAbsent(artist.id, it) }
+                if (!artist.id.isNullOrBlank()) artist.name.usableArtistName()?.let { putIfAbsent(artist.id, it) }
             }
             knownNames.forEach { (id, name) ->
                 if (id.isNotBlank()) name.usableArtistName()?.let { putIfAbsent(id, it) }

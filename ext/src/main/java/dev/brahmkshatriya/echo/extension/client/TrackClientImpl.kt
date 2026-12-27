@@ -24,7 +24,6 @@ class TrackClientImpl(
 
     override suspend fun loadTrack(track: Track, isDownload: Boolean): Track {
         Logger.d("TrackClient: loadTrack ${track.id}")
-        api.visitor.ensureVisitorId()
         val song = api.track.loadSong(track.id)
         return converter.track.fromYtmSong(song, settings.thumbnailQuality, fallback = track)
     }

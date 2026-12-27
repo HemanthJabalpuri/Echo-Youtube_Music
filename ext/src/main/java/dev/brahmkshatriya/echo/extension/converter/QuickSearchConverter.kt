@@ -9,6 +9,6 @@ import dev.toastbits.ytmkt.endpoint.SearchSuggestion
 class QuickSearchConverter {
 
     fun fromSuggestion(item: SearchSuggestion): QuickSearchItem.Query {
-        return QuickSearchItem.Query(item.text, item.is_from_history)
+        return QuickSearchItem.Query(item.text, item.isFromHistory)
     }
 }

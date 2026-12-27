@@ -3,8 +3,8 @@ package dev.brahmkshatriya.echo.extension.converter
 import dev.brahmkshatriya.echo.common.models.ImageHolder
 import dev.brahmkshatriya.echo.common.models.ImageHolder.Companion.toImageHolder
 import dev.toastbits.ytmkt.model.external.ThumbnailProvider
-import dev.toastbits.ytmkt.model.external.mediaitem.YtmSong
-import dev.toastbits.ytmkt.model.external.mediaitem.YtmMediaItem
+import dev.toastbits.ytmkt.model.item.YtmMediaItem
+import dev.toastbits.ytmkt.model.item.YtmSong
 
 /**
  * Trims and rejects placeholder artist names.

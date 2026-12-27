@@ -1,22 +1,24 @@
 package dev.brahmkshatriya.echo.extension.api
 
-import dev.toastbits.ytmkt.impl.youtubei.YoutubeiApi
+import dev.toastbits.ytmkt.model.YtmApiConfig
+import dev.toastbits.ytmkt.youtubei.api.YoutubeiEndpoints
 import sh.syk.kmpresources.library.model.Locale
 
 /**
  * Root facade over all ytm-kt-backed API classes.
  */
 class YTApi(
-    val youtubei: YoutubeiApi = YoutubeiApi(dataLocale = Locale.parse(DEFAULT_LOCALE))
+    locale: Locale = Locale.parse(DEFAULT_LOCALE)
 ) {
-    val search = SearchApi(youtubei)
-    val suggestions = SuggestionsApi(youtubei)
-    val visitor = VisitorApi(youtubei)
-    val next = NextEndpoint(youtubei)
-    val track = TrackApi(next)
-    val related = RelatedApi(youtubei)
-    val stream = StreamApi(youtubei)
-    val radio = RadioApi(youtubei)
+    val endpoints: YoutubeiEndpoints = YoutubeiEndpoints(
+        config = YtmApiConfig(locale = locale)
+    )
+
+    val search = SearchApi(endpoints)
+    val suggestions = SuggestionsApi(endpoints)
+    val track = TrackApi(endpoints)
+    val radio = RadioApi(endpoints)
+    val related = RelatedApi(endpoints)
 
     companion object {
         const val DEFAULT_LOCALE = "en-GB"

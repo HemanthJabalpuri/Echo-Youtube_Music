@@ -4,7 +4,7 @@ import dev.brahmkshatriya.echo.common.models.Radio
 import dev.brahmkshatriya.echo.common.models.Track
 import dev.brahmkshatriya.echo.extension.service.SettingsProvider
 import dev.toastbits.ytmkt.model.external.ThumbnailProvider
-import dev.toastbits.ytmkt.model.external.mediaitem.YtmSong
+import dev.toastbits.ytmkt.model.item.YtmSong
 
 /**
  * Converts ytm-kt song radio data to Echo models.

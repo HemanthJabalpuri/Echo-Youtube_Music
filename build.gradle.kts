@@ -6,3 +6,16 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlinx.serialization) apply false
 }
+
+allprojects {
+    configurations.all {
+        resolutionStrategy {
+            force(
+                "io.ktor:ktor-client-core:3.4.3",
+                "io.ktor:ktor-client-cio:3.4.3",
+                "io.ktor:ktor-client-content-negotiation:3.4.3",
+                "io.ktor:ktor-serialization-kotlinx-json:3.4.3"
+            )
+        }
+    }
+}
