@@ -25,5 +25,3 @@ dependencyResolutionManagement {
 rootProject.name = "Youtube Music Extension"
 include(":app")
 include(":ext")
-include(":kmpresources-local")
-project(":kmpresources-local").projectDir = file("kmpresources-build")
